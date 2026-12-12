@@ -251,7 +251,7 @@ object PetStorageApi {
     private fun SafeItemStack.toExactPetDataOrNull(): PetData? =
         getPetInfo()?.let(::PetData)
 
-    private fun SafeItemStack.isCurrentPetStack() = getLore().any { it.contains("Click to despawn") }
+    fun SafeItemStack.isCurrentPetStack() = getLore().any { it.contains("Click to despawn") }
 
     @HandleEvent
     fun onSecondPassed() {

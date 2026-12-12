@@ -4,11 +4,11 @@ import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.api.pet.CurrentPetApi
 import at.hannibal2.skyhanni.api.pet.PetStorageApi
+import at.hannibal2.skyhanni.api.pet.PetStorageApi.isCurrentPetStack
 import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
-import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getPetInfo
 
@@ -35,9 +35,9 @@ object HighlightCurrentPet {
         inInventory = PetStorageApi.inMainPetMenuName()
         if (!inInventory) return
         val currentPetUuid = CurrentPetApi.currentPet?.uuid
-        // The menu marks the summoned pet itself, which stays correct when Autopet or a loadout swapped it
+        // Ask the menu first, the tracked pet can be outdated after Autopet or a loadout changed it
         highlightSlot = event.inventoryItems.entries.firstOrNull {
-            it.value.getPetInfo()?.active == true || it.value.getLore().any { line -> line.contains("Click to despawn") }
+            it.value.getPetInfo()?.active == true || it.value.isCurrentPetStack()
         }?.key ?: event.inventoryItems.entries.firstOrNull {
             currentPetUuid != null && it.value.getPetInfo()?.ownedUuid == currentPetUuid
         }?.key
