@@ -8,6 +8,7 @@ import at.hannibal2.skyhanni.events.GuiContainerEvent
 import at.hannibal2.skyhanni.events.InventoryFullyOpenedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.InventoryUtils
+import at.hannibal2.skyhanni.utils.ItemUtils.getLore
 import at.hannibal2.skyhanni.utils.RenderUtils.highlight
 import at.hannibal2.skyhanni.utils.SkyBlockItemModifierUtils.getPetInfo
 
@@ -33,9 +34,12 @@ object HighlightCurrentPet {
     fun onInventoryFullyOpened(event: InventoryFullyOpenedEvent) {
         inInventory = PetStorageApi.inMainPetMenuName()
         if (!inInventory) return
-        val currentPetUuid = CurrentPetApi.currentPet?.uuid ?: return
+        val currentPetUuid = CurrentPetApi.currentPet?.uuid
+        // The menu marks the summoned pet itself, which stays correct when Autopet or a loadout swapped it
         highlightSlot = event.inventoryItems.entries.firstOrNull {
-            it.value.getPetInfo()?.ownedUuid == currentPetUuid
+            it.value.getPetInfo()?.active == true || it.value.getLore().any { line -> line.contains("Click to despawn") }
+        }?.key ?: event.inventoryItems.entries.firstOrNull {
+            currentPetUuid != null && it.value.getPetInfo()?.ownedUuid == currentPetUuid
         }?.key
     }
 }
